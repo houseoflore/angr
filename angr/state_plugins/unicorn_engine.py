@@ -849,7 +849,6 @@ class Unicorn(SimStatePlugin, SupportsMerge):
 
         # get a fresh unicount, just in case
         self._unicount = next(_unicounter)
-
         # keep these guys, since merging them sounds like a pain
         # self.symbolic_var_counts
         # self.symbolic_inst_counts
