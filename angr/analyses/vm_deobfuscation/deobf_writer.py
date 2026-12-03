@@ -11,11 +11,12 @@ The dump records intent and not internal representation.
 * Calling conventions become class names, and `"default"` means the default calling convention of the arch.
 """
 
+from __future__ import annotations
+
 import gzip
 import json
 import logging
 
-from .entry_seeds import encode_seeds, seeds_for_block_id
 from .deobf_schema import (
     ADDR_ENCODING_RAW,
     DATA_SENSITIVE_CONST_CLASSES,
@@ -30,6 +31,7 @@ from .deobf_schema import (
     enc_float,
     enc_int,
 )
+from .entry_seeds import encode_seeds, seeds_for_block_id
 
 _l = logging.getLogger(__name__)
 
@@ -301,7 +303,7 @@ class _Writer:
         names = list(getattr(proto, "arg_names", None) or [])
         if not any(names):
             return None
-        return [(n if n else None) for n in names] + [None] * (len(proto.args) - len(names))
+        return [(n or None) for n in names] + [None] * (len(proto.args) - len(names))
 
     def _decl_candidates(self, proto):
         try:
@@ -444,9 +446,7 @@ class _Writer:
         protos = []
         for flavor, proto in getattr(func, "_prototypes", {}).items():
             source = getattr(func, "_prototype_sources", {}).get(flavor)
-            protos.append(
-                {"flavor": flavor, "proto": self._type_json(proto), "source": getattr(source, "name", None)}
-            )
+            protos.append({"flavor": flavor, "proto": self._type_json(proto), "source": getattr(source, "name", None)})
         out = {
             "name": func.name,
             "prototypes": protos,
@@ -729,7 +729,7 @@ class _Writer:
                 "addr": enc_int(func.addr),
                 "name": func.name,
                 "prototype": self._prototype(func.prototype),
-            "prototype_arg_names": self._prototype_arg_names(func.prototype),
+                "prototype_arg_names": self._prototype_arg_names(func.prototype),
                 "calling_convention": self._cc(func.calling_convention),
                 "normalized": bool(func.normalized),
                 "returning": func.returning,

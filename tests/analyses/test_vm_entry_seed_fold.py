@@ -112,7 +112,7 @@ class TestEntrySeedFold(unittest.TestCase):
                 with mock.patch.dict(os.environ, {"PUSHAN_ENTRY_SEEDS": env}):
                     fresh = _project()
                     loaded, _ = load_decompilation_input(fresh, path)
-                    (n,) = [x for x in loaded.transition_graph.nodes() if getattr(x, "irsb", None) is not None]
+                    (n,) = (x for x in loaded.transition_graph.nodes() if getattr(x, "irsb", None) is not None)
                     results[env] = _consts(n.irsb)
         assert results == {"1": {0: VIP, 5: 0x5A ^ KEY}, "0": {}}
         # the in-process path folds the same tmps

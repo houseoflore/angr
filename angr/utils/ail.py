@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from angr.ailment import AILBlockRewriter, AILBlockViewer, UnaryOp
 from angr.ailment.block import Block
 from angr.ailment.expression import (
+    ITE,
     BinaryOp,
     Call,
     Const,
@@ -14,7 +15,6 @@ from angr.ailment.expression import (
     DirtyExpression,
     Expression,
     FunctionLikeMacro,
-    ITE,
     Load,
     MultiStatementExpression,
     Phi,

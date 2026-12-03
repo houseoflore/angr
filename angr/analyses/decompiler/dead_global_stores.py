@@ -50,9 +50,8 @@ from .peephole_optimizations.cas_intrinsics import _INTRINSICS_NAMES
 if TYPE_CHECKING:
     from angr.project import Project
 
-    from .vm_context_globals import VMContext
-
     from .variable_map import VariableMap
+    from .vm_context_globals import VMContext
 
 # `addrs` holds the live bytes when `top` is False, and the bytes that are not live when `top` is True
 Liveness = tuple[bool, frozenset[int]]
@@ -373,11 +372,15 @@ class _GlobalReadCollector(AILBlockViewer):
             ranges = (
                 [(atomic[0], atomic[0] + atomic[1])]
                 if atomic is not None
-                else self.call_reads.reads(expr, self.universe) if self.call_reads is not None else None
+                else self.call_reads.reads(expr, self.universe)
+                if self.call_reads is not None
+                else None
             )
             if ranges is None:
-                if self.vm_context is not None and atomic is None and not self.vm_context.call_may_access(
-                    expr, self.loc
+                if (
+                    self.vm_context is not None
+                    and atomic is None
+                    and not self.vm_context.call_may_access(expr, self.loc)
                 ):
                     # the callee holds no pointer into the private VM context
                     self.reads_nonprivate = True
@@ -628,9 +631,7 @@ def _find_soft_reads(
             if isinstance(stmt, Assignment) and isinstance(stmt.dst, VirtualVariable):
                 walker.walk_expression(stmt.src)
                 consumer = (
-                    _HARD
-                    if walker.side_effects or stmt.dst.varid in frame_read_vvars
-                    else ("vvar", stmt.dst.varid)
+                    _HARD if walker.side_effects or stmt.dst.varid in frame_read_vvars else ("vvar", stmt.dst.varid)
                 )
             elif (
                 isinstance(stmt, Store)

@@ -48,7 +48,12 @@ class TestBitToMask(unittest.TestCase):
         yield self._bin("CmpNE", zero, self._bin("And", self._c(1, x.bits), self._shr(x, k)), bits=1)
 
     def _is_mask(self, out, x, k):
-        return isinstance(out, BinaryOp) and out.op == "And" and out.operands[0].likes(x) and out.operands[1].value == 1 << k
+        return (
+            isinstance(out, BinaryOp)
+            and out.op == "And"
+            and out.operands[0].likes(x)
+            and out.operands[1].value == 1 << k
+        )
 
     def test_select_of_a_bit(self):
         x = self._bin("Or", self._v(1), self._c(0x202))
@@ -80,12 +85,19 @@ class TestBitToMask(unittest.TestCase):
         bit = self._bin("And", self._shr(x, 21), self._c(1))
         assert self.opt.optimize(self._bin("Mul", bit, self._c(1 << 20))) is None
         assert self.opt.optimize(self._bin("Mul", bit, self._c(3 << 21))) is None
-        assert self.opt.optimize(self._bin("Mul", self._bin("And", self._shr(x, 21), self._c(3)), self._c(1 << 21))) is None
+        assert (
+            self.opt.optimize(self._bin("Mul", self._bin("And", self._shr(x, 21), self._c(3)), self._c(1 << 21)))
+            is None
+        )
 
     def test_or_of_masks(self):
         x, y, z = self._v(1), self._v(2), self._v(3)
-        m = lambda v, c: self._bin("And", v, self._c(c))  # noqa: E731
-        e = self._bin("Or", self._bin("Or", self._bin("Or", self._bin("Or", z, self._c(0x202)), m(x, 0x400)), m(y, 0x80)), m(x, 0x200000))
+        m = lambda v, c: self._bin("And", v, self._c(c))
+        e = self._bin(
+            "Or",
+            self._bin("Or", self._bin("Or", self._bin("Or", z, self._c(0x202)), m(x, 0x400)), m(y, 0x80)),
+            m(x, 0x200000),
+        )
         e = self._bin("Or", e, self._bin("And", self._c(0x40000), x))
         out = self.merge.optimize(e)
         assert out is not None and equivalent(e, out)
@@ -110,8 +122,8 @@ class TestBitToMask(unittest.TestCase):
 
     def test_mask_of_a_chain_with_masks(self):
         x, y = self._v(1), self._v(2)
-        m = lambda v, c: self._bin("And", v, self._c(c))  # noqa: E731
-        inner = lambda c: self._bin("Or", y, m(x, c))  # noqa: E731
+        m = lambda v, c: self._bin("And", v, self._c(c))
+        inner = lambda c: self._bin("Or", y, m(x, c))
         # We build `y | 0x202 | (y | x & c) & c` for three bits. y absorbs the masks of y, and the masks of x merge.
         e = self._bin("Or", y, self._c(0x202))
         for c in (0x400, 0x200000, 0x40000):
@@ -131,7 +143,7 @@ class TestBitToMask(unittest.TestCase):
 
     def test_inner_mask_under_mask(self):
         x, y, z = self._v(1), self._v(2), self._v(3)
-        m = lambda v, c: self._bin("And", v, self._c(c))  # noqa: E731
+        m = lambda v, c: self._bin("And", v, self._c(c))
         opt = InnerMaskUnderMask(self.proj, self.proj.kb, self.m)
         e = m(self._bin("Or", self._bin("Or", y, m(x, 0x240400)), m(z, 0x3)), 0x400)
         out = opt.optimize(e)
@@ -141,7 +153,7 @@ class TestBitToMask(unittest.TestCase):
         # the inner mask drops bits that the outer mask keeps
         assert opt.optimize(m(self._bin("Or", y, m(x, 0x240000)), 0x400)) is None
         # And, xor and complement are bitwise too. This case tests bit 6 of a merged pair of flags words.
-        neg = lambda v: UnaryOp(self.m.next_atom(), "BitwiseNeg", v, bits=v.bits)  # noqa: E731
+        neg = lambda v: UnaryOp(self.m.next_atom(), "BitwiseNeg", v, bits=v.bits)
         either = self._bin("Or", self._bin("Or", x, self._c(0x200202)), y)
         not_both = self._bin("Or", m(neg(x), 0xFFDFFDFD), m(neg(y), 0xFFDFFDFD))
         e = m(self._bin("And", either, not_both), 0x40)

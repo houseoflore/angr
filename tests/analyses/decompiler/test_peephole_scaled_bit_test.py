@@ -82,7 +82,10 @@ class TestScaledBitTest(unittest.TestCase):
             ("and", lambda: self._bin("And", x, self._c(0xA5, 8))),
             ("or", lambda: self._bin("Or", self._c(0xA5, 8), x)),
             ("xor", lambda: self._bin("Xor", x, self._c(0xA5, 8))),
-            ("nested", lambda: self._neg(self._bin("Mul", self._neg(self._bin("Shr", x, self._c(1, 8))), self._c(8, 8)))),
+            (
+                "nested",
+                lambda: self._neg(self._bin("Mul", self._neg(self._bin("Shr", x, self._c(1, 8))), self._c(8, 8))),
+            ),
         ]
         fired = set()
         for name, build in shapes:
@@ -143,7 +146,7 @@ class TestScaledBitTest(unittest.TestCase):
         assert self.opt.optimize(c1, block_defs=bd) is None
         # the two selects now fold
         ite = ITEConstArms(self.proj, self.proj.kb, self.m)
-        sel = lambda c, t, f: ITE(self.m.next_atom(), c, self._c(t, 8), self._c(f, 8))  # noqa: E731
+        sel = lambda c, t, f: ITE(self.m.next_atom(), c, self._c(t, 8), self._c(f, 8))
         folded = ite.optimize(self._bin("Xor", sel(c1, 180, 131), sel(out, 81, 209)), block_defs=bd)
         assert isinstance(folded, ITE) and (folded.iftrue.value_int, folded.iffalse.value_int) == (180 ^ 81, 131 ^ 209)
         # a copy of a copy is followed to the first variable

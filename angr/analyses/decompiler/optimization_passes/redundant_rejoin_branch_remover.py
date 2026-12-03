@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 
 from angr import ailment
@@ -12,7 +14,6 @@ from angr.ailment.statement import (
 )
 
 from .optimization_pass import OptimizationPass, OptimizationPassStage
-
 
 _l = logging.getLogger(__name__)
 

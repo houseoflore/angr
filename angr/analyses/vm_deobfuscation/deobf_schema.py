@@ -19,6 +19,8 @@ We store the raw `IRConst.value`, because PUSHAN builds V128 constants with full
 16-bit byte mask of VEX. We store a float value as the hex bits of a double under `"fbits"` instead of `"value"`.
 """
 
+from __future__ import annotations
+
 import struct
 
 FORMAT_VERSION = 1

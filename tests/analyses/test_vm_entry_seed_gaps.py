@@ -11,7 +11,6 @@ import unittest
 from unittest import mock
 
 import networkx
-import pyvex
 
 import angr
 from angr.analyses.vm_deobfuscation.entry_seeds import seeded_fold_enabled, seeds_for_block_id
@@ -82,8 +81,15 @@ class TestSplitCopiesAreNotSeeded(unittest.TestCase):
         irsb = p.factory.block(0x1000, 1).vex
 
         def node(addr, vpc):
-            return CFGENode(addr, 1, cfg, block_id=BlockID(addr, None, "normal", vm_vpc=vpc), irsb=irsb,
-                            instruction_addrs=[addr], function_address=0x1000)
+            return CFGENode(
+                addr,
+                1,
+                cfg,
+                block_id=BlockID(addr, None, "normal", vm_vpc=vpc),
+                irsb=irsb,
+                instruction_addrs=[addr],
+                function_address=0x1000,
+            )
 
         pred, start, other, end, after = (node(0x1000 + i, 0x100 + i) for i in range(5))
         for src, dst in ((pred, start), (start, other), (start, end), (end, after)):
