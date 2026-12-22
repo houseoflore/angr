@@ -349,8 +349,7 @@ class Unicorn(SimStatePlugin, SupportsMerge):
         self.countdown_stop_point = max(self.countdown_stop_point, max(o.countdown_stop_point for o in others))
 
         # get a fresh unicount, just in case
-        self._unicount = next(_unicounter)
-        
+        self._unicount = next(_unicounter)        
         # keep these guys, since merging them sounds like a pain
         # self.symbolic_var_counts
         # self.symbolic_inst_counts
